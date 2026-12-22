@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Issabel - Gestión de Pacientes y Citas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf5 100%);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .header {
+            background: linear-gradient(135deg, #1e2b4f 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .info-llamada {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+        .info-item i { color: #ffd700; width: 30px; text-align: center; }
+        
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .panel h3 {
+            color: #1e2b4f;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        label i { margin-right: 8px; color: #667eea; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-success { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%); color: white; }
+        .btn-info { background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; }
+        .btn-secondary { background: linear-gradient(135deg, #6c757d 0%, #495057 100%); color: white; }
+        .btn-block { width: 100%; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* TOAST NOTIFICATIONS */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+        }
+        
+        .toast {
+            padding: 18px 25px;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: slideInRight 0.3s ease, fadeOut 0.3s ease 4.7s forwards;
+            border-left: 6px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100px); }
+        }
+        
+        .toast i { 
+            font-size: 24px; 
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+        }
+        
+        .toast-success { 
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            box-shadow: 0 10px 25px rgba(40,167,69,0.4);
+        }
+        
+        .toast-error { 
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            box-shadow: 0 10px 25px rgba(220,53,69,0.4);
+        }
+        
+        .toast-info { 
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            box-shadow: 0 10px 25px rgba(23,162,184,0.4);
+        }
+        
+        .toast-warning { 
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            box-shadow: 0 10px 25px rgba(255,193,7,0.4);
+            color: #212529;
+        }
+        
+        .toast-close {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .toast-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        
+        .toast-warning .toast-close {
+            color: #212529;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 14px 28px;
+            cursor: pointer;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+        }
+        .tab:hover { background: #f8f9fa; color: #667eea; }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+        
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
+        
+        .d-flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-10 { gap: 10px; }
+        .gap-20 { gap: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .mt-10 { margin-top: 10px; }
+        .mb-20 { margin-bottom: 20px; }
+        .w-100 { width: 100%; }
+        
+        .search-result {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 25px;
+            display: none;
+            border-left: 6px solid #28a745;
+        }
+        
+        .historial-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .historial-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .historial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        .historial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .historial-detail {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 15px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #6c757d;
+        }
+        .spinner {
+            border: 4px solid rgba(102,126,234,0.1);
+            border-top: 4px solid #667eea;
+            border-right: 4px solid #764ba2;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 0.8s infinite;
+            margin: 0 auto 25px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .tipificacion-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        
+        /* Botón de reportes en la esquina */
+        .btn-reportes {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(40,167,69,0.3);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .btn-reportes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40,167,69,0.5);
+        }
+        
+        @media (max-width: 992px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; border-radius: 20px; }
+            .tab { border-radius: 10px; }
+            .toast-container {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+            .btn-reportes {
+                top: 10px;
+                right: 10px;
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Botón flotante de reportes -->
+    <button onclick="window.location.href='login.php'" class="btn-reportes">
+        <i class="fas fa-file-alt"></i> Reportes
+    </button>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fas fa-phone-alt"></i> CRM Issabel - GESTIÓN DE PACIENTES</h1>
+            <div id="callInfo" class="info-llamada">
+                <div class="info-item">
+                    <i class="fas fa-phone"></i>
+                    <div>
+                        <strong>TELÉFONO:</strong>
+                        <span id="displayTelefono">Esperando...</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-microchip"></i>
+                    <div>
+                        <strong>ID LLAMADA:</strong>
+                        <span id="displayCallId">-</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>HORA:</strong>
+                        <span id="displayTime">-</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <div>
+                        <strong>FECHA:</strong>
+                        <span id="displayDate">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BÚSQUEDA -->
+        <div class="panel">
+            <h3><i class="fas fa-search"></i> BÚSQUEDA DE PACIENTES</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> POR TELÉFONO</label>
+                    <input type="text" id="buscarTelefono" placeholder="Escriba el número" 
+                       onkeypress="return soloNumeros(event)" maxlength="12">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-id-card"></i> POR DOCUMENTO</label>
+                    <input type="text" id="buscarDocumento" placeholder="Escriba el número" 
+                        onkeypress="return soloNumeros(event)" maxlength="15">
+                </div>
+            </div>
+            <div class="grid-2">
+                <button onclick="buscarPaciente()" class="btn btn-primary btn-block">
+                    <i class="fas fa-search"></i> BUSCAR
+                </button>
+                <button onclick="limpiarBusqueda()" class="btn btn-secondary btn-block">
+                    <i class="fas fa-broom"></i> LIMPIAR
+                </button>
+            </div>
+            <div id="searchResult" class="search-result"></div>
+        </div>
+        
+        <!-- TABS -->
+        <div class="tabs">
+            <div class="tab active" onclick="mostrarTab('datos')">
+                <i class="fas fa-user-edit"></i> DATOS PERSONALES
+            </div>
+            <div class="tab" onclick="mostrarTab('llamada')">
+                <i class="fas fa-phone-alt"></i> REGISTRO LLAMADA
+            </div>
+            <div class="tab" onclick="mostrarTab('historial')">
+                <i class="fas fa-history"></i> HISTORIAL
+            </div>
+        </div>
+        
+        <!-- TAB: DATOS PERSONALES -->
+        <div id="tabDatos" class="tab-content active">
+            <div class="panel">
+                <h3><i class="fas fa-user-edit"></i> INFORMACIÓN DEL PACIENTE</h3>
+                
+                <form id="formPaciente">
+                    <input type="hidden" id="pacienteId" value="">
+                    <input type="hidden" id="agente" value="">
+                    <input type="hidden" id="llamada_id" value="">
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> TIPO DOCUMENTO *</label>
+                            <select id="tipo_documento" required>
+                                <option value="">SELECCIONE</option>
+                                <option value="CC">CC</option>
+                                <option value="REG CIV">REG CIV</option>
+                                <option value="TI">TI</option>
+                                <option value="CE">CARNET EXTRANJERÍA</option>
+                                <option value="PASAPORTE">PASAPORTE</option>
+                                <option value="OTRO">OTRO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-hashtag"></i> NÚMERO DOCUMENTO *</label>
+                            <input type="text" id="documento_identificacion" required placeholder="Ingrese documento" 
+                                 onkeypress="return soloNumeros(event)" maxlength="15">
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> NOMBRE *</label>
+                            <input type="text" id="nombre" required placeholder="Ej: Juan Carlos" 
+                                   onkeyup="mayusculas(this)" style="text-transform: uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user-friends"></i> APELLIDO *</label>
+                            <input type="text" id="apellido" required placeholder="Ej: Pérez González" 
+                                   onkeyup="mayusculas(this)" style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label><i class="fas fa-venus-mars"></i> GÉNERO</label>
+                            <select id="genero">
+                                <option value="O">NO ESPECIFICA</option>
+                                <option value="M">MASCULINO</option>
+                                <option value="F">FEMENINO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> TELÉFONO PRINCIPAL *</label>
+                            <input type="text" id="telefono_principal" required placeholder="Teléfono de contacto" 
+                                 onkeypress="return soloNumeros(event)" maxlength="12">
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label><i class="fas fa-phone-alt"></i> TELÉFONO ADICIONAL</label>
+                            <input type="text" id="telefono_adicional" placeholder="Teléfono alternativo (opcional)" 
+                                onkeypress="return soloNumeros(event)" maxlength="12">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-city"></i> CIUDAD *</label>
+                            <select id="ciudad" required>
+    <option value="">SELECCIONE CIUDAD</option>
+    <option value="CIUDAD DE PRUEBA 1">Ciudad de prueba 1</option>
+    <option value="CIUDAD DE PRUEBA 2">Ciudad de prueba 2</option>
+</select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2 mt-20">
+                        <button type="submit" class="btn btn-success btn-block" id="btnGuardarPaciente">
+                            <i class="fas fa-save"></i> GUARDAR PACIENTE
+                        </button>
+                        <button type="button" onclick="confirmarLimpiarFormulario()" class="btn btn-secondary btn-block">
+                            <i class="fas fa-plus-circle"></i> NUEVO PACIENTE
+                        </button>
+                    </div>
+                    
+                    <div class="grid-2 mt-10">
+                        <button type="button" onclick="cargarPacienteParaEdicion()" class="btn btn-warning btn-block">
+                            <i class="fas fa-edit"></i> EDITAR PACIENTE
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- MODAL EDICIÓN -->
+                <div id="modalEdicionPaciente" style="display: none; margin-top: 30px; padding: 25px; background: #f8fafc; border-radius: 15px; border: 2px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 20px;">
+                        <i class="fas fa-edit"></i> EDITAR PACIENTE
+                    </h4>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>TIPO DOCUMENTO</label>
+                            <select id="edit_tipo_documento">
+                                <option value="CC">CC</option>
+                                <option value="REG CIV">REG CIV</option>
+                                <option value="TI">TI</option>
+                                <option value="CE">CARNET EXTRANJERÍA</option>
+                                <option value="PASAPORTE">PASAPORTE</option>
+                                <option value="OTRO">OTRO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>NÚMERO DOCUMENTO</label>
+                            <input type="text" id="edit_documento" placeholder="Número de documento" 
+                                onkeypress="return soloNumeros(event)" maxlength="15">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>NOMBRE</label>
+                            <input type="text" id="edit_nombre" placeholder="Nombre" 
+                                   onkeyup="mayusculas(this)" style="text-transform: uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>APELLIDO</label>
+                            <input type="text" id="edit_apellido" placeholder="Apellido" 
+                                   onkeyup="mayusculas(this)" style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>GÉNERO</label>
+                            <select id="edit_genero">
+                                <option value="O">NO ESPECIFICA</option>
+                                <option value="M">MASCULINO</option>
+                                <option value="F">FEMENINO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>TELÉFONO PRINCIPAL</label>
+                            <input type="text" id="edit_telefono" placeholder="Teléfono principal" 
+                                 onkeypress="return soloNumeros(event)" maxlength="12">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>TELÉFONO ADICIONAL</label>
+                            <input type="text" id="edit_telefono_adicional" placeholder="Teléfono adicional" 
+                              onkeypress="return soloNumeros(event)" maxlength="12">
+                        </div>
+                        <div class="form-group">
+                            <label>CIUDAD</label>
+                            <select id="edit_ciudad">
+    <option value="">Seleccionar</option>
+    <option value="CIUDAD DE PRUEBA 1">Ciudad de prueba 1</option>
+    <option value="CIUDAD DE PRUEBA 2">Ciudad de prueba 2</option>
+</select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <button onclick="guardarEdicionPaciente()" class="btn btn-success">
+                            <i class="fas fa-check"></i> GUARDAR CAMBIOS
+                        </button>
+                        <button onclick="cancelarEdicionPaciente()" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> CANCELAR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB: REGISTRO DE LLAMADA -->
+        <div id="tabLlamada" class="tab-content">
+            <div class="panel">
+                <h3><i class="fas fa-phone-alt"></i> REGISTRO DE LLAMADA</h3>
+                
+                <div class="tipificacion-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Importante:</strong> Seleccione "SOLICITUD ASIGNACION DE CITA" si necesita crear una cita médica. 
+                    Para otros tipos de llamada, solo se registrará la información sin crear cita.
+                </div>
+                
+                <form id="formLlamada">
+                    <input type="hidden" id="llamada_paciente_id" value="">
+                    
+                    <div id="infoPacienteLlamada" style="background: #e8f4fd; padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none;">
+                        <div class="d-flex align-center gap-10">
+                            <i class="fas fa-user-circle fa-2x" style="color: #0d6efd;"></i>
+                            <div>
+                                <strong style="font-size: 16px;">PACIENTE:</strong><br>
+                                <span id="nombrePacienteLlamada" style="font-size: 18px; font-weight: 700; color: #0d6efd;">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SELECTOR DE AGENTE CON NOMBRES -->
+                    <div id="infoAgente" style="background: #e8f4fd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <div class="d-flex align-center gap-10">
+                            <i class="fas fa-headset" style="color: #0d6efd;"></i>
+                            <div style="flex: 1;">
+                                <label for="agente_select" style="color: #0d6efd; margin-bottom: 5px;">AGENTE:</label>
+                                <select id="agente_select" class="w-100" style="background: white;" required>
+    <option value="">SELECCIONE AGENTE</option>
+    <option value="9001">9001 - Agente de prueba</option>
+</select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- TIPIFICACIÓN -->
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> TIPIFICACIÓN DE LLAMADA *</label>
+                        <select id="tipificacion" required class="w-100" onchange="mostrarCamposCita()">
+                            <option value="">SELECCIONE TIPIFICACIÓN</option>
+                            <option value="SOLICITUD ASIGNACION DE CITA">SOLICITUD ASIGNACION DE CITA</option>
+                            <option value="INFORMACION GENERAL">INFORMACION GENERAL</option>
+                            <option value="FALTA DISPONIBILIDAD AGENDA">FALTA DISPONIBILIDAD AGENDA</option>
+                            <option value="CANCELACION DE CITA">CANCELACION DE CITA</option>
+                            <option value="LLAMADA CAIDA">LLAMADA CAIDA</option>
+                            <option value="INFORMACION CITA PROGRAMADA">INFORMACION CITA PROGRAMADA</option>
+                            <option value="FALLO DEL SISTEMA">FALLO DEL SISTEMA</option>
+                            <option value="LLAMADA ABANDONADA">LLAMADA ABANDONADA</option>
+                        </select>
+                    </div>
+                    
+                    <!-- CAMPOS DE CITA -->
+                    <div id="camposCitaContainer" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h4 style="color: #28a745; margin: 0 0 15px 0;">
+                            <i class="fas fa-calendar-plus"></i> DATOS DE LA CITA
+                        </h4>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar-day"></i> FECHA *</label>
+                                <input type="date" id="fecha_cita">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-clock"></i> HORA *</label>
+                                <input type="time" id="hora_cita">
+                            </div>
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label><i class="fas fa-stethoscope"></i> ESPECIALIDAD *</label>
+                                <select id="especialidad" class="w-100">
+    <option value="">SELECCIONE ESPECIALIDAD</option>
+    <option value="Consulta general de prueba">Consulta general de prueba</option>
+</select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-user-md"></i> MÉDICO *</label>
+                                <select id="medico" class="w-100">
+    <option value="">SELECCIONE MÉDICO</option>
+    <option value="Profesional de prueba">Profesional de prueba</option>
+</select>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> SEDE *</label>
+                            <select id="sede" class="w-100">
+    <option value="">SELECCIONE SEDE</option>
+    <option value="SEDE DE PRUEBA 1">Sede de prueba 1</option>
+    <option value="SEDE DE PRUEBA 2">Sede de prueba 2</option>
+</select>
+                        </div>
+                    </div>
+                    
+                    <!-- OBSERVACIONES -->
+                    <div class="form-group">
+                        <label><i class="fas fa-comment-medical"></i> OBSERVACIONES</label>
+                        <textarea id="observaciones" rows="4" placeholder="Notas adicionales sobre la llamada..."></textarea>
+                    </div>
+                    
+                    <div class="grid-2 mt-20">
+                        <button type="submit" class="btn btn-success btn-block" id="btnRegistrarLlamada">
+                            <i class="fas fa-save"></i> REGISTRAR LLAMADA
+                        </button>
+                        <button type="button" onclick="limpiarFormularioLlamada()" class="btn btn-secondary btn-block">
+                            <i class="fas fa-eraser"></i> LIMPIAR
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- TAB: HISTORIAL -->
+        <div id="tabHistorial" class="tab-content">
+            <div class="panel">
+                <div class="d-flex justify-between align-center mb-20 flex-wrap">
+                    <h3 style="border-bottom: none; margin-bottom: 0;">
+                        <i class="fas fa-history"></i> HISTORIAL DE LLAMADAS Y CITAS
+                    </h3>
+                    <div class="d-flex gap-10">
+                        <button onclick="cargarHistorialLlamadas()" class="btn btn-info">
+                            <i class="fas fa-sync-alt"></i> ACTUALIZAR
+                        </button>
+                        <button onclick="exportarHistorialExcel()" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> EXPORTAR EXCEL
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="historialHeader" style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none;">
+                    <div class="d-flex justify-between align-center flex-wrap">
+                        <div>
+                            <h4 style="margin: 0; color: #0d6efd;"><span id="historialNombrePaciente">-</span></h4>
+                            <p style="margin: 5px 0 0 0;" id="historialInfo">-</p>
+                        </div>
+                        <div>
+                            <span id="historialTotalRegistros" style="background: #0d6efd; color: white; padding: 8px 20px; border-radius: 50px; font-size: 12px; font-weight: 700;">0 registros</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="historialContenido">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <h4>SELECCIONE UN PACIENTE</h4>
+                        <p>Busque un paciente para ver su historial</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        let pacienteActual = null;
+        let llamadaTelefono = '';
+        let llamadaAgente = '';
+        let llamadaId = '';
+
+        // ============================================
+        // FUNCIÓN PARA CONVERTIR A MAYÚSCULAS
+        // ============================================
+        function mayusculas(e) {
+            e.value = e.value.toUpperCase();
+        }
+
+        // ============================================
+        // VALIDACIÓN - SOLO NÚMEROS
+        // ============================================
+        function soloNumeros(e) {
+            const key = e.keyCode || e.which;
+            const tecla = String.fromCharCode(key);
+            const numeros = "0123456789";
+            const especiales = [8, 9, 13, 27, 37, 39, 46];
+
+            if (especiales.includes(key)) {
+                return true;
+            }
+
+            if (numeros.includes(tecla)) {
+                return true;
+            }
+
+            return false;
+        }
+
+        // ============================================
+        // TOAST NOTIFICATIONS
+        // ============================================
+        function mostrarToast(mensaje, tipo = 'success', tiempo = 5000) {
+            const container = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${tipo}`;
+            
+            let icono = '';
+            switch(tipo) {
+                case 'success': icono = 'fa-check-circle'; break;
+                case 'error': icono = 'fa-exclamation-circle'; break;
+                case 'info': icono = 'fa-info-circle'; break;
+                case 'warning': icono = 'fa-exclamation-triangle'; break;
+                default: icono = 'fa-check-circle';
+            }
+            
+            let titulo = '';
+            switch(tipo) {
+                case 'success': titulo = 'ÉXITO'; break;
+                case 'error': titulo = 'ERROR'; break;
+                case 'info': titulo = 'INFORMACIÓN'; break;
+                case 'warning': titulo = 'ADVERTENCIA'; break;
+            }
+            
+            toast.innerHTML = `
+                <i class="fas ${icono}"></i>
+                <div style="flex: 1;">
+                    <strong style="font-size: 16px; display: block; margin-bottom: 3px;">${titulo}</strong>
+                    <span style="font-size: 14px; opacity: 0.95;">${mensaje}</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, tiempo);
+        }
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando sistema...');
+            obtenerParametrosURL();
+            configurarFechas();
+            actualizarFechaHora();
+            setInterval(actualizarFechaHora, 60000);
+        });
+
+        // ============================================
+        // FUNCIÓN PARA CAPTURAR PARÁMETROS DE URL
+        // ============================================
+        function obtenerParametrosURL() {
+            const params = new URLSearchParams(window.location.search);
+            
+            const getParam = (name) => {
+                let value = params.get(name) || '';
+                if (value && value.startsWith('$')) {
+                    value = value.substring(1);
+                }
+                return decodeURIComponent(value);
+            };
+            
+            llamadaTelefono = getParam('telefono') || getParam('phone') || '';
+            llamadaAgente = getParam('agente') || getParam('agent') || 'SISTEMA';
+            llamadaId = getParam('callid') || getParam('uniqueid') || generarIdUnico();
+            const cedula = getParam('cedula') || '';
+            
+            // Actualizar header
+            document.getElementById('displayTelefono').textContent = llamadaTelefono || 'No disponible';
+            document.getElementById('displayCallId').textContent = llamadaId;
+            
+            // Campos ocultos
+            document.getElementById('agente').value = llamadaAgente;
+            document.getElementById('llamada_id').value = llamadaId;
+            
+            // CARGA AUTOMÁTICA
+            if (llamadaTelefono || cedula) {
+                if (llamadaTelefono) {
+                    document.getElementById('buscarTelefono').value = llamadaTelefono;
+                    document.getElementById('telefono_principal').value = llamadaTelefono;
+                }
+                if (cedula) {
+                    document.getElementById('buscarDocumento').value = cedula;
+                    document.getElementById('documento_identificacion').value = cedula;
+                }
+                
+                setTimeout(() => {
+                    buscarPaciente(true);
+                }, 500);
+            }
+        }
+
+        function generarIdUnico() {
+            return 'CALL_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        }
+
+        function configurarFechas() {
+            const today = new Date().toISOString().split('T')[0];
+            const fechaCita = document.getElementById('fecha_cita');
+            if (fechaCita) {
+                fechaCita.min = today;
+            }
+        }
+
+        function actualizarFechaHora() {
+            const ahora = new Date();
+            document.getElementById('displayTime').textContent = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('displayDate').textContent = ahora.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // ============================================
+        // TABS
+        // ============================================
+        function mostrarTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            const tabContent = document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+            if (tabContent) tabContent.classList.add('active');
+            
+            const activeTab = Array.from(document.querySelectorAll('.tab')).find(tab => 
+                tab.innerHTML.toLowerCase().includes(tabName)
+            );
+            if (activeTab) activeTab.classList.add('active');
+            
+            if (tabName === 'historial') cargarHistorialLlamadas();
+            if (tabName === 'llamada') actualizarInfoPacienteLlamada();
+        }
+
+        // ============================================
+        // BÚSQUEDA
+        // ============================================
+        async function buscarPaciente(cargarAutomatico = false) {
+            const telefono = document.getElementById('buscarTelefono').value.trim();
+            const documento = document.getElementById('buscarDocumento').value.trim();
+            
+            if (!telefono && !documento) {
+                if (!cargarAutomatico) {
+                    mostrarToast('Ingrese teléfono o documento para buscar', 'warning');
+                }
+                return;
+            }
+            
+            try {
+                if (!cargarAutomatico) {
+                    mostrarToast('🔍 Buscando paciente...', 'info');
+                }
+                
+                let url = 'api.php?action=buscar_paciente&';
+                if (telefono) url += `telefono=${encodeURIComponent(telefono)}`;
+                if (documento) url += `${telefono ? '&' : ''}documento=${encodeURIComponent(documento)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('searchResult');
+                
+                if (data.success && data.paciente) {
+                    pacienteActual = data.paciente;
+                    
+                    resultDiv.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <div>
+                                <h4 style="color: #28a745; margin: 0;">
+                                    <i class="fas fa-check-circle"></i> PACIENTE ENCONTRADO
+                                </h4>
+                                <p style="margin: 5px 0 0 0;">ID: ${data.paciente.id || 'N/A'}</p>
+                            </div>
+                            <span style="background: #28a745; color: white; padding: 8px 20px; border-radius: 50px; font-size: 12px; font-weight: 700;">${data.total_registros || 0} registros</span>
+                        </div>
+                        <div class="grid-2">
+                            <div style="background: #f8fafc; padding: 15px; border-radius: 10px;">
+                                <p><strong>Nombre:</strong> ${data.paciente.nombre || ''} ${data.paciente.apellido || ''}</p>
+                                <p><strong>Documento:</strong> ${data.paciente.tipo_documento || ''} - ${data.paciente.documento_identificacion || ''}</p>
+                            </div>
+                            <div style="background: #f8fafc; padding: 15px; border-radius: 10px;">
+                                <p><strong>Teléfono:</strong> ${data.paciente.telefono_principal || data.paciente.telefono || ''}</p>
+                                ${data.paciente.telefono_adicional ? `<p><strong>Adicional:</strong> ${data.paciente.telefono_adicional}</p>` : ''}
+                                <p><strong>Ciudad:</strong> ${data.paciente.ciudad || 'No especificada'}</p>
+                            </div>
+                        </div>
+                        <div class="grid-2 mt-20">
+                            <button onclick='cargarDatosPaciente(${JSON.stringify(data.paciente)})' 
+                                    class="btn btn-primary btn-block">CARGAR DATOS</button>
+                            <button onclick="mostrarTab('historial')" class="btn btn-info btn-block">VER HISTORIAL</button>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                    
+                    if (cargarAutomatico) {
+                        cargarDatosPaciente(data.paciente);
+                        mostrarToast(`✅ Paciente ${data.paciente.nombre} ${data.paciente.apellido} cargado automáticamente`, 'success', 4000);
+                    }
+                } else {
+                    resultDiv.innerHTML = `
+                        <div style="color: #e74c3c; margin-bottom: 20px;">
+                            <h4 style="margin: 0;"><i class="fas fa-exclamation-circle"></i> NO ENCONTRADO</h4>
+                        </div>
+                        <p>No hay registros para los datos proporcionados.</p>
+                        <div class="grid-2 mt-20">
+                            <button onclick="prepararNuevoPaciente('${telefono}')" class="btn btn-success btn-block">CREAR NUEVO</button>
+                            <button onclick="limpiarBusqueda()" class="btn btn-secondary btn-block">NUEVA BÚSQUEDA</button>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                    
+                    if (!cargarAutomatico) {
+                        mostrarToast('⚠️ Paciente no encontrado', 'warning');
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                if (!cargarAutomatico) {
+                    mostrarToast('Error de conexión al buscar paciente', 'error');
+                }
+            }
+        }
+
+        function limpiarBusqueda() {
+            document.getElementById('buscarTelefono').value = '';
+            document.getElementById('buscarDocumento').value = '';
+            document.getElementById('searchResult').innerHTML = '';
+            document.getElementById('searchResult').style.display = 'none';
+            mostrarToast('🧹 Búsqueda limpiada', 'info', 3000);
+        }
+
+        function prepararNuevoPaciente(telefono) {
+            limpiarFormularioCompleto();
+            if (telefono) {
+                document.getElementById('telefono_principal').value = telefono;
+                document.getElementById('buscarTelefono').value = telefono;
+            }
+            mostrarTab('datos');
+            mostrarToast('📋 Formulario listo para nuevo paciente', 'info', 3000);
+        }
+
+        // ============================================
+        // PACIENTES
+        // ============================================
+        function cargarDatosPaciente(paciente) {
+            console.log('📥 Cargando paciente:', paciente);
+            pacienteActual = paciente;
+            
+            document.getElementById('pacienteId').value = paciente.id || '';
+            document.getElementById('tipo_documento').value = paciente.tipo_documento || '';
+            document.getElementById('documento_identificacion').value = paciente.documento_identificacion || '';
+            document.getElementById('nombre').value = paciente.nombre || '';
+            document.getElementById('apellido').value = paciente.apellido || '';
+            document.getElementById('genero').value = paciente.genero || 'O';
+            document.getElementById('telefono_principal').value = paciente.telefono_principal || paciente.telefono || '';
+            document.getElementById('telefono_adicional').value = paciente.telefono_adicional || '';
+            document.getElementById('ciudad').value = paciente.ciudad || 'CIUDAD DE PRUEBA 1';
+            
+            document.getElementById('llamada_paciente_id').value = paciente.id || '';
+            
+            actualizarInfoPacienteLlamada();
+            mostrarToast(`✅ Datos de ${paciente.nombre || ''} ${paciente.apellido || ''} cargados`, 'success', 3000);
+            
+            if (document.getElementById('tabHistorial').classList.contains('active')) {
+                cargarHistorialLlamadas();
+            }
+        }
+
+        function actualizarInfoPacienteLlamada() {
+            const pacienteId = document.getElementById('pacienteId').value;
+            const nombre = document.getElementById('nombre').value;
+            const apellido = document.getElementById('apellido').value;
+            
+            const infoDiv = document.getElementById('infoPacienteLlamada');
+            const nombreSpan = document.getElementById('nombrePacienteLlamada');
+            
+            if (pacienteId && nombre && apellido) {
+                nombreSpan.textContent = `${nombre} ${apellido} (ID: ${pacienteId})`;
+                infoDiv.style.display = 'block';
+                document.getElementById('llamada_paciente_id').value = pacienteId;
+            } else {
+                infoDiv.style.display = 'none';
+                document.getElementById('llamada_paciente_id').value = '';
+            }
+        }
+
+        function confirmarLimpiarFormulario() {
+            if (confirm('¿Limpiar formulario? Se perderán los cambios no guardados.')) {
+                limpiarFormularioCompleto();
+            }
+        }
+
+        function limpiarFormularioCompleto() {
+            pacienteActual = null;
+            document.getElementById('formPaciente').reset();
+            document.getElementById('pacienteId').value = '';
+            document.getElementById('llamada_paciente_id').value = '';
+            document.getElementById('searchResult').innerHTML = '';
+            document.getElementById('searchResult').style.display = 'none';
+            
+            if (llamadaTelefono) {
+                document.getElementById('telefono_principal').value = llamadaTelefono;
+                document.getElementById('buscarTelefono').value = llamadaTelefono;
+            }
+            
+            document.getElementById('agente').value = llamadaAgente;
+            document.getElementById('llamada_id').value = llamadaId;
+            
+            // Resetear select de agente
+            const agenteSelect = document.getElementById('agente_select');
+            if (agenteSelect) agenteSelect.selectedIndex = 0;
+            
+            document.getElementById('infoPacienteLlamada').style.display = 'none';
+            document.getElementById('modalEdicionPaciente').style.display = 'none';
+            document.getElementById('camposCitaContainer').style.display = 'none';
+            
+            document.getElementById('historialContenido').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <h4>SELECCIONE UN PACIENTE</h4>
+                    <p>Busque un paciente para ver su historial</p>
+                </div>
+            `;
+            document.getElementById('historialHeader').style.display = 'none';
+            
+            mostrarToast('📋 Formulario limpiado', 'info', 3000);
+        }
+
+        function limpiarFormularioLlamada() {
+            if (confirm('¿Limpiar formulario de llamada?')) {
+                document.getElementById('formLlamada').reset();
+                configurarFechas();
+                document.getElementById('llamada_paciente_id').value = document.getElementById('pacienteId').value;
+                document.getElementById('camposCitaContainer').style.display = 'none';
+                actualizarInfoPacienteLlamada();
+                
+                // Resetear select de agente
+                const agenteSelect = document.getElementById('agente_select');
+                if (agenteSelect) agenteSelect.selectedIndex = 0;
+                
+                mostrarToast('🧹 Formulario limpiado', 'info', 3000);
+            }
+        }
+
+        // ============================================
+        // EDICIÓN DE PACIENTES
+        // ============================================
+        function cargarPacienteParaEdicion() {
+            const pacienteId = document.getElementById('pacienteId').value;
+            
+            if (!pacienteId) {
+                mostrarToast('⚠️ Primero debe cargar un paciente', 'warning');
+                return;
+            }
+            
+            document.getElementById('edit_tipo_documento').value = document.getElementById('tipo_documento').value || 'CC';
+            document.getElementById('edit_documento').value = document.getElementById('documento_identificacion').value || '';
+            document.getElementById('edit_nombre').value = document.getElementById('nombre').value || '';
+            document.getElementById('edit_apellido').value = document.getElementById('apellido').value || '';
+            document.getElementById('edit_genero').value = document.getElementById('genero').value || 'O';
+            document.getElementById('edit_telefono').value = document.getElementById('telefono_principal').value || '';
+            document.getElementById('edit_telefono_adicional').value = document.getElementById('telefono_adicional').value || '';
+            document.getElementById('edit_ciudad').value = document.getElementById('ciudad').value || 'CIUDAD DE PRUEBA 1';
+            
+            document.getElementById('modalEdicionPaciente').style.display = 'block';
+            document.getElementById('modalEdicionPaciente').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelarEdicionPaciente() {
+            document.getElementById('modalEdicionPaciente').style.display = 'none';
+            mostrarToast('Edición cancelada', 'info', 3000);
+        }
+
+        async function guardarEdicionPaciente() {
+            const pacienteId = document.getElementById('pacienteId').value;
+            
+            if (!pacienteId) {
+                mostrarToast('Error: ID de paciente no válido', 'error');
+                return;
+            }
+            
+            if (!document.getElementById('edit_documento').value.trim()) {
+                mostrarToast('El número de documento es requerido', 'error');
+                return;
+            }
+            if (!document.getElementById('edit_nombre').value.trim()) {
+                mostrarToast('El nombre es requerido', 'error');
+                return;
+            }
+            if (!document.getElementById('edit_apellido').value.trim()) {
+                mostrarToast('El apellido es requerido', 'error');
+                return;
+            }
+            if (!document.getElementById('edit_telefono').value.trim()) {
+                mostrarToast('El teléfono es requerido', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('action', 'actualizar_paciente');
+            formData.append('paciente_id', pacienteId);
+            formData.append('id', pacienteId);
+            formData.append('tipo_documento', document.getElementById('edit_tipo_documento').value);
+            formData.append('documento_identificacion', document.getElementById('edit_documento').value.trim());
+            formData.append('nombre', document.getElementById('edit_nombre').value.trim().toUpperCase());
+            formData.append('apellido', document.getElementById('edit_apellido').value.trim().toUpperCase());
+            formData.append('genero', document.getElementById('edit_genero').value);
+            formData.append('telefono_principal', document.getElementById('edit_telefono').value.trim());
+            formData.append('telefono_adicional', document.getElementById('edit_telefono_adicional').value.trim() || '');
+            formData.append('ciudad', document.getElementById('edit_ciudad').value);
+            
+            try {
+                mostrarToast('🔄 Actualizando paciente...', 'info');
+                
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarToast('✅ Paciente actualizado correctamente', 'success');
+                    
+                    document.getElementById('tipo_documento').value = document.getElementById('edit_tipo_documento').value;
+                    document.getElementById('documento_identificacion').value = document.getElementById('edit_documento').value;
+                    document.getElementById('nombre').value = document.getElementById('edit_nombre').value;
+                    document.getElementById('apellido').value = document.getElementById('edit_apellido').value;
+                    document.getElementById('genero').value = document.getElementById('edit_genero').value;
+                    document.getElementById('telefono_principal').value = document.getElementById('edit_telefono').value;
+                    document.getElementById('telefono_adicional').value = document.getElementById('edit_telefono_adicional').value;
+                    document.getElementById('ciudad').value = document.getElementById('edit_ciudad').value;
+                    
+                    document.getElementById('modalEdicionPaciente').style.display = 'none';
+                    actualizarInfoPacienteLlamada();
+                    
+                    if (document.getElementById('tabHistorial').classList.contains('active')) {
+                        cargarHistorialLlamadas();
+                    }
+                } else {
+                    mostrarToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarToast('Error de conexión: ' + error.message, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCIONES PARA TIPIFICACIÓN Y LLAMADAS
+        // ============================================
+        function mostrarCamposCita() {
+            const tipificacion = document.getElementById('tipificacion').value;
+            const container = document.getElementById('camposCitaContainer');
+            const camposRequeridos = ['fecha_cita', 'hora_cita', 'especialidad', 'medico', 'sede'];
+            
+            if (tipificacion === 'SOLICITUD ASIGNACION DE CITA') {
+                container.style.display = 'block';
+                camposRequeridos.forEach(campo => {
+                    const el = document.getElementById(campo);
+                    if (el) el.required = true;
+                });
+            } else {
+                container.style.display = 'none';
+                camposRequeridos.forEach(campo => {
+                    const el = document.getElementById(campo);
+                    if (el) {
+                        el.required = false;
+                        el.value = '';
+                    }
+                });
+            }
+        }
+
+        // ============================================
+        // HISTORIAL
+        // ============================================
+        async function cargarHistorialLlamadas() {
+            const pacienteId = document.getElementById('pacienteId').value;
+            
+            if (!pacienteId) {
+                document.getElementById('historialContenido').innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <h4>SELECCIONE UN PACIENTE</h4>
+                        <p>Primero debe seleccionar un paciente</p>
+                    </div>
+                `;
+                document.getElementById('historialHeader').style.display = 'none';
+                return;
+            }
+            
+            try {
+                document.getElementById('historialContenido').innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <h4>CARGANDO HISTORIAL</h4>
+                        <p>Por favor espere...</p>
+                    </div>
+                `;
+                
+                const response = await fetch(`api.php?action=obtener_historial&paciente_id=${pacienteId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.historial && data.historial.length > 0) {
+                        document.getElementById('historialNombrePaciente').textContent = 
+                            `${data.paciente.nombre || ''} ${data.paciente.apellido || ''}`;
+                        document.getElementById('historialInfo').textContent = 
+                            `${data.paciente.documento_identificacion || ''} | ${data.paciente.telefono_principal || ''} | ${data.paciente.ciudad || ''}`;
+                        document.getElementById('historialTotalRegistros').textContent = 
+                            `${data.total} ${data.total === 1 ? 'REGISTRO' : 'REGISTROS'}`;
+                        document.getElementById('historialHeader').style.display = 'block';
+                        
+                        let html = '';
+                        data.historial.forEach((item, index) => {
+                            const colorTipo = item.tipo === 'CITA ASIGNADA' ? '#28a745' : '#17a2b8';
+                            html += `
+                                <div class="historial-item">
+                                    <div class="historial-header">
+                                        <div>
+                                            <h4 style="margin: 0; color: ${colorTipo};">
+                                                <i class="fas ${item.tipo === 'CITA ASIGNADA' ? 'fa-calendar-check' : 'fa-phone-alt'}"></i> 
+                                                ${item.tipo}
+                                            </h4>
+                                            <p style="margin: 5px 0 0 0; font-size: 12px; color: #6c757d;">
+                                                ${new Date(item.fecha).toLocaleString('es-ES')}
+                                            </p>
+                                        </div>
+                                        <span style="background: ${colorTipo}; color: white; padding: 5px 15px; border-radius: 50px; font-size: 11px; font-weight: 700;">
+                                            ${item.tipificacion}
+                                        </span>
+                                    </div>
+                                    
+                                    ${item.detalle ? `
+                                        <div class="historial-detail" style="margin-bottom: 10px;">
+                                            <strong>DETALLE:</strong>
+                                            <p style="margin: 5px 0 0 0;">${item.detalle}</p>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    ${item.observaciones ? `
+                                        <div class="historial-detail">
+                                            <strong>OBSERVACIONES:</strong>
+                                            <p style="margin: 5px 0 0 0;">${item.observaciones}</p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        });
+                        document.getElementById('historialContenido').innerHTML = html;
+                    } else {
+                        document.getElementById('historialHeader').style.display = 'block';
+                        document.getElementById('historialNombrePaciente').textContent = 
+                            `${data.paciente.nombre || ''} ${data.paciente.apellido || ''}`;
+                        document.getElementById('historialInfo').textContent = 
+                            `${data.paciente.documento_identificacion || ''} | ${data.paciente.telefono_principal || ''} | ${data.paciente.ciudad || ''}`;
+                        document.getElementById('historialTotalRegistros').textContent = '0 REGISTROS';
+                        
+                        document.getElementById('historialContenido').innerHTML = `
+                            <div style="text-align: center; padding: 40px;">
+                                <i class="fas fa-phone-slash fa-4x" style="color: #ddd;"></i>
+                                <h4 style="margin: 20px 0;">NO HAY REGISTROS DE LLAMADAS</h4>
+                                <button onclick="mostrarTab('llamada')" class="btn btn-primary">REGISTRAR LLAMADA</button>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                document.getElementById('historialContenido').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #e74c3c;">
+                        <i class="fas fa-exclamation-triangle fa-4x"></i>
+                        <h4>ERROR DE CONEXIÓN</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ============================================
+        // EXPORTAR A EXCEL
+        // ============================================
+        function exportarHistorialExcel() {
+            const pacienteId = document.getElementById('pacienteId').value;
+            
+            if (!pacienteId) {
+                mostrarToast('⚠️ Primero debe seleccionar un paciente', 'warning');
+                return;
+            }
+            
+            const nombre = document.getElementById('nombre').value || 'Paciente';
+            const apellido = document.getElementById('apellido').value || '';
+            const documento = document.getElementById('documento_identificacion').value || '';
+            const telefono = document.getElementById('telefono_principal').value || '';
+            const ciudad = document.getElementById('ciudad').value || '';
+            
+            fetch(`api.php?action=obtener_historial&paciente_id=${pacienteId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.historial) {
+                        let csv = "HISTORIAL DE LLAMADAS Y CITAS\n";
+                        csv += `Paciente: ${nombre} ${apellido}\n`;
+                        csv += `Documento: ${documento}\n`;
+                        csv += `Teléfono: ${telefono}\n`;
+                        csv += `Ciudad: ${ciudad}\n`;
+                        csv += `Fecha Exportación: ${new Date().toLocaleDateString('es-ES')}\n\n`;
+                        csv += "FECHA,TIPO,TIPIFICACIÓN,DETALLE,OBSERVACIONES\n";
+                        
+                        data.historial.forEach(item => {
+                            const fecha = new Date(item.fecha).toLocaleString('es-ES');
+                            const tipo = item.tipo || '';
+                            const tipificacion = item.tipificacion || '';
+                            const detalle = (item.detalle || '').replace(/,/g, ';');
+                            const observaciones = (item.observaciones || '').replace(/,/g, ';');
+                            
+                            csv += `"${fecha}","${tipo}","${tipificacion}","${detalle}","${observaciones}"\n`;
+                        });
+                        
+                        const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+                        const link = document.createElement('a');
+                        const url = URL.createObjectURL(blob);
+                        link.setAttribute('href', url);
+                        link.setAttribute('download', `historial_${nombre}_${apellido}_${new Date().toISOString().split('T')[0]}.csv`);
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                        
+                        mostrarToast('✅ Historial exportado a Excel', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error exportando:', error);
+                    mostrarToast('❌ Error al exportar', 'error');
+                });
+        }
+
+        // ============================================
+        // FORMULARIOS
+        // ============================================
+        document.getElementById('formPaciente').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const camposRequeridos = ['tipo_documento', 'documento_identificacion', 'nombre', 'apellido', 'telefono_principal', 'ciudad'];
+            for (const campo of camposRequeridos) {
+                const elemento = document.getElementById(campo);
+                if (elemento && !elemento.value.trim()) {
+                    mostrarToast(`❌ Campo requerido: ${campo.replace('_', ' ')}`, 'error');
+                    elemento.focus();
+                    return;
+                }
+            }
+            
+            const formData = new FormData();
+            formData.append('action', 'crear_paciente');
+            
+            const campos = ['tipo_documento', 'documento_identificacion', 'nombre', 'apellido', 
+                          'genero', 'telefono_principal', 'telefono_adicional', 'ciudad', 'agente', 'llamada_id'];
+            campos.forEach(campo => {
+                const elemento = document.getElementById(campo);
+                if (elemento) formData.append(campo, elemento.value.toUpperCase());
+            });
+            
+            try {
+                mostrarToast('🔄 Guardando paciente...', 'info');
+                
+                const response = await fetch('api.php', { method: 'POST', body: formData });
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarToast('✅ ' + result.message, 'success');
+                    
+                    if (result.paciente_id) {
+                        document.getElementById('pacienteId').value = result.paciente_id;
+                        document.getElementById('llamada_paciente_id').value = result.paciente_id;
+                        pacienteActual = { id: result.paciente_id };
+                        actualizarInfoPacienteLlamada();
+                        
+                        setTimeout(() => buscarPaciente(), 1000);
+                    }
+                } else {
+                    mostrarToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarToast('Error de conexión al guardar paciente', 'error');
+            }
+        });
+
+        // EVENTO DE REGISTRO DE LLAMADA
+        document.getElementById('formLlamada').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btnRegistrarLlamada');
+            if (btn.disabled) return;
+            btn.disabled = true;
+            
+            const pacienteId = document.getElementById('llamada_paciente_id').value;
+            if (!pacienteId) {
+                mostrarToast('❌ Primero debe cargar los datos del paciente', 'error');
+                btn.disabled = false;
+                mostrarTab('datos');
+                return;
+            }
+            
+            const tipificacion = document.getElementById('tipificacion').value;
+            if (!tipificacion) {
+                mostrarToast('❌ Debe seleccionar una tipificación', 'error');
+                btn.disabled = false;
+                return;
+            }
+            
+            if (tipificacion === 'SOLICITUD ASIGNACION DE CITA') {
+                const camposCita = ['fecha_cita', 'hora_cita', 'especialidad', 'medico', 'sede'];
+                for (const campo of camposCita) {
+                    const elemento = document.getElementById(campo);
+                    if (!elemento || !elemento.value) {
+                        mostrarToast(`❌ Para asignar cita requiere: ${campo.replace('_', ' ')}`, 'error');
+                        elemento?.focus();
+                        btn.disabled = false;
+                        return;
+                    }
+                }
+            }
+            
+            const agenteSelect = document.getElementById('agente_select');
+            const agenteExten = agenteSelect ? agenteSelect.value : '';
+            
+            if (!agenteExten) {
+                mostrarToast('❌ Debe seleccionar un agente', 'error');
+                agenteSelect.focus();
+                btn.disabled = false;
+                return;
+            }
+            
+            document.getElementById('agente').value = agenteExten;
+            
+            const formData = new FormData();
+            formData.append('action', 'registrar_llamada');
+            formData.append('paciente_id', pacienteId);
+            formData.append('tipificacion', tipificacion);
+            formData.append('observaciones', document.getElementById('observaciones').value);
+            formData.append('agente', agenteExten);
+            formData.append('llamada_id', document.getElementById('llamada_id').value);
+            
+            if (tipificacion === 'SOLICITUD ASIGNACION DE CITA') {
+                formData.append('fecha_cita', document.getElementById('fecha_cita').value);
+                formData.append('hora_cita', document.getElementById('hora_cita').value);
+                formData.append('especialidad', document.getElementById('especialidad').value);
+                formData.append('medico', document.getElementById('medico').value);
+                formData.append('sede', document.getElementById('sede').value);
+            }
+            
+            try {
+                mostrarToast('🔄 Registrando llamada...', 'info');
+                
+                const response = await fetch('api.php', { method: 'POST', body: formData });
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarToast('✅ ' + result.message, 'success');
+                    
+                    document.getElementById('formLlamada').reset();
+                    configurarFechas();
+                    document.getElementById('llamada_paciente_id').value = pacienteId;
+                    document.getElementById('camposCitaContainer').style.display = 'none';
+                    actualizarInfoPacienteLlamada();
+                    
+                    if (agenteSelect) agenteSelect.selectedIndex = 0;
+                    
+                    if (document.getElementById('tabHistorial').classList.contains('active')) {
+                        setTimeout(() => cargarHistorialLlamadas(), 500);
+                    }
+                } else {
+                    mostrarToast('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarToast('Error de conexión al registrar llamada', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

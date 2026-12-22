@@ -1,0 +1,6 @@
+.env
+.env.*
+*.log
+*.dump
+*.bak
+*.local.php
